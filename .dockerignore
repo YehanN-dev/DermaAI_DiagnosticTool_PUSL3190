@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+dataset_raw
+dataset_extracted
+notebooks
+outputs
+screenshots
+tests
+flask_app/static/uploads/*
+flask_app/static/outputs/*
