@@ -1,4 +1,4 @@
-﻿* {
+* {
     box-sizing: border-box;
 }
 
@@ -1526,4 +1526,40 @@ th {
     padding: 14px;
     border-radius: 12px;
     background: rgba(122, 31, 31, 0.08);
+}
+
+/* Public demo sample picker */
+.sample_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.sample_button {
+    padding: 8px;
+    border: 1px solid #d5dde5;
+    border-radius: 12px;
+    background: #ffffff;
+    cursor: pointer;
+    font: inherit;
+    color: #0f172a;
+}
+
+.sample_button span {
+    display: block;
+    color: #0f172a;
+    font-size: 14px;
+}
+
+.sample_button:hover,
+.sample_button:focus-visible {
+    outline: 3px solid #2f6f9f;
+}
+
+.sample_button img {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 6px;
 }
