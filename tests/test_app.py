@@ -119,3 +119,11 @@ def test_a_hidden_result_still_shows_the_melanoma_check(client, monkeypatch):
 def test_the_page_names_the_model_that_ran(client):
     page = client.get("/about").get_data(as_text=True)
     assert service.MODEL_INFO["name"] in page
+
+
+def test_demo_samples_follow_the_fixed_rule():
+    import csv
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from fetch_demo_samples import SAMPLES, choose
+    with (ROOT / "outputs/splits/test_metadata.csv").open(newline="", encoding="utf-8-sig") as f:
+        assert choose(csv.DictReader(f)) == SAMPLES
