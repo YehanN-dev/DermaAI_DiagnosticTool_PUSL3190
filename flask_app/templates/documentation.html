@@ -61,7 +61,7 @@
             <strong>2</strong>
             <div>
                 <h3>Preprocessing</h3>
-                <p>The image is resized to the model input size and preprocessed using the MobileNetV2 preprocessing pipeline.</p>
+                <p>The image is resized to the model input size and preprocessed to the pixel range the model expects.</p>
             </div>
         </div>
 
@@ -69,7 +69,7 @@
             <strong>3</strong>
             <div>
                 <h3>Prediction</h3>
-                <p>The fine tuned MobileNetV2 model generates probability scores for seven HAM10000 lesion classes.</p>
+                <p>The {{ model_info.name }} model generates probability scores for seven HAM10000 lesion classes.</p>
             </div>
         </div>
 

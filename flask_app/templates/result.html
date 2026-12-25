@@ -17,7 +17,7 @@
         </div>
         <div>
             <h3>DermaAI</h3>
-            <p>Research Prototype v1.0</p>
+            <p>Research Prototype {{ model_info.version }}</p>
         </div>
     </div>
 
@@ -34,7 +34,7 @@
         <div>
             <h1>Lesion Analysis Report</h1>
             <p>
-                Analysed using fine tuned MobileNetV2 with Grad CAM visual explanation
+                Analysed using {{ model_info.name }} with Grad CAM visual explanation
             </p>
         </div>
 
@@ -51,7 +51,7 @@
     <section class="report_status_strip">
         <div>
             <span>Model</span>
-            <strong>MobileNetV2</strong>
+            <strong>{{ model_info.name }}</strong>
         </div>
 
         <div>
@@ -102,6 +102,12 @@
         <p class="clinical-warning">
             No lesion classification has been displayed because the model did not meet the confidence requirements for reliable interpretation.
         </p>
+
+        {% if result.melanoma_check %}
+        <p class="clinical-warning">
+            The separate melanoma check was triggered for this image. A hidden result is not reassurance.
+        </p>
+        {% endif %}
 
         <div class="warning-actions">
             <a href="{{ url_for('index') }}" class="small_action_button main_action">
@@ -183,7 +189,7 @@
             <div class="meta_grid">
                 <div>
                     <span>Model</span>
-                    <strong>MobileNetV2</strong>
+                    <strong>{{ model_info.name }}</strong>
                 </div>
 
                 <div>
@@ -242,8 +248,7 @@
             <div class="model_box">
                 <strong>Model Information</strong>
                 <p>
-                    Fine tuned MobileNetV2 trained using the HAM10000 dataset.
-                    Final test accuracy: 64.23 percent, about the same as always predicting a common mole. Melanoma recall: 43.5 percent, so it missed more than half of the melanomas in testing.
+                    {{ model_info.summary }}
                 </p>
             </div>
         </div>
@@ -254,7 +259,7 @@
             <span class="eyebrow">Explainable AI Summary</span>
             <h2>How the AI reached this result</h2>
             <p>
-                The uploaded dermoscopic image is resized and preprocessed before being passed into the fine tuned MobileNetV2 model.
+                The uploaded dermoscopic image is resized and preprocessed before being passed into the {{ model_info.name }} model.
                 The model produces probability scores for seven HAM10000 lesion categories, and the highest probability is selected as the primary prediction.
                 Grad CAM is then generated to highlight the image regions that had the strongest influence on the model decision.
             </p>

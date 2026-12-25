@@ -81,7 +81,7 @@ def test_old_files_are_deleted(client):
 def test_model_output_is_a_probability_distribution():
     p = service.model.predict(np.zeros((1, 224, 224, 3), np.float32), verbose=0)[0]
     assert p.shape == (7,) and abs(p.sum() - 1) < 1e-4
-    assert service.get_last_conv_layer_name() == "Conv_1"
+    assert service.get_last_conv_layer_name() == {"v1.0": "Conv_1", "v2.0": "top_conv"}[service.MODEL_INFO["version"]]
 
 
 @pytest.mark.parametrize("top, second, hidden", [(.35, .10, True), (.44, .40, True), (.44, .30, False), (.60, .20, False)])
@@ -89,3 +89,33 @@ def test_safeguard_boundaries(top, second, hidden):
     import pandas as pd
     rows = pd.DataFrame({"class_code": ["nv", "mel"], "probability": [top, second]})
     assert service.generate_input_suitability_warning(rows)["input_warning"] is hidden
+
+
+def scores(**known):
+    import pandas as pd
+    rows = [{"class_code": c, "class_name": c, "probability": known.get(c, 0.0)} for c in service.CLASS_NAMES]
+    return pd.DataFrame(rows).sort_values("probability", ascending=False).reset_index(drop=True)
+
+
+@pytest.mark.parametrize("mel, warned", [(.25, True), (.2009, True), (.19, False)])
+def test_melanoma_check_warns_when_melanoma_is_not_the_top_prediction(monkeypatch, mel, warned):
+    monkeypatch.setitem(service.MODEL_INFO, "melanoma_threshold", 0.2009)
+    table = scores(nv=1 - mel, mel=mel)
+    assert service.melanoma_check(table) is warned
+    flags = " ".join(service.generate_decision_support_flags(table)["flags"])
+    assert ("Melanoma check triggered" in flags) is warned
+
+
+def test_a_hidden_result_still_shows_the_melanoma_check(client, monkeypatch):
+    real = service.model.predict
+    fake = np.array([[.10, .10, .14, .02, .30, .32, .02]], np.float32)
+    monkeypatch.setattr(service.model, "predict", lambda *a, **k: fake)
+    monkeypatch.setitem(service.MODEL_INFO, "melanoma_threshold", 0.2009)
+    page = post(client, picture(), "lesion.jpg")
+    monkeypatch.setattr(service.model, "predict", real)
+    assert "Analysis Not Displayed" in page and "A hidden result is not reassurance" in page
+
+
+def test_the_page_names_the_model_that_ran(client):
+    page = client.get("/about").get_data(as_text=True)
+    assert service.MODEL_INFO["name"] in page

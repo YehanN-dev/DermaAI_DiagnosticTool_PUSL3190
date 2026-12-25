@@ -3,7 +3,7 @@ WORKDIR /app
 COPY requirements-app.txt .
 RUN pip install --no-cache-dir -r requirements-app.txt
 COPY flask_app ./flask_app
-COPY models/mobilenetv2_finetuned_final_model.keras ./models/
+COPY models/dermaai_m07.keras ./models/
 RUN useradd --create-home dermaai && chown -R dermaai /app/flask_app/static
 USER dermaai
 # The public image runs in demo mode: preset samples only, no uploads.

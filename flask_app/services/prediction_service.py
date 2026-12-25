@@ -7,6 +7,7 @@ from tensorflow.keras.preprocessing import image
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 
 from config import (
+    MODEL_INFO,
     MODEL_PATH,
     LOW_CONFIDENCE_THRESHOLD,
     VERY_LOW_CONFIDENCE_THRESHOLD,
@@ -42,6 +43,15 @@ def load_single_image(image_path):
     return img_array
 
 
+def melanoma_check(probability_table):
+    """A separate, more cautious check: is melanoma likely enough to mention, whatever came top?"""
+    threshold = MODEL_INFO["melanoma_threshold"]
+    if threshold is None:
+        return False
+    score = probability_table.loc[probability_table["class_code"] == "mel", "probability"].iloc[0]
+    return bool(score >= threshold)
+
+
 def generate_decision_support_flags(probability_table):
     top_1 = probability_table.iloc[0]
     top_2 = probability_table.iloc[1]
@@ -61,6 +71,12 @@ def generate_decision_support_flags(probability_table):
 
     if predicted_label in HIGH_RISK_CLASSES:
         flags.append("Potentially higher risk class predicted. Urgent clinical review is recommended.")
+
+    if melanoma_check(probability_table) and predicted_label != "mel":
+        flags.append(
+            "Melanoma check triggered. Melanoma is not the top prediction, but its score is high enough "
+            "that this result should not be used for reassurance."
+        )
 
     if len(flags) == 0:
         flags.append("Prediction confidence is acceptable, but clinical review is still required.")
@@ -109,16 +125,6 @@ def generate_input_suitability_warning(probability_table):
             warning_reasons.append(
                 "The model showed both low confidence and uncertainty between the top predicted classes."
             )
-
-    print("=== INPUT SUITABILITY DEBUG ===")
-    print("Top confidence:", confidence)
-    print("Second confidence:", second_confidence)
-    print("Margin:", margin)
-    print("Very low confidence:", very_low_confidence)
-    print("Low confidence:", low_confidence)
-    print("Uncertain prediction:", uncertain_prediction)
-    print("Input warning:", input_warning)
-    print("===============================")
 
     return {
         "input_warning": bool(input_warning),
@@ -178,6 +184,7 @@ def predict_image(image_path):
         "probability_table": probability_table.to_dict(orient="records"),
         "top_3": probability_table.head(3).to_dict(orient="records"),
         "flags": support["flags"],
+        "melanoma_check": melanoma_check(probability_table),
         "second_label": support["second_label"],
         "second_confidence_percent": support["second_confidence_percent"],
         "margin_percent": support["margin_percent"],
