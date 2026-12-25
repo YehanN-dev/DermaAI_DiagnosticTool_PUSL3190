@@ -25,6 +25,8 @@ The top prediction still **missed 86 of 184 melanomas**, and v2.0 finds fewer ac
 
 ## Try it
 
+**In your browser:** [yehann-dev.github.io/DermaAI_DiagnosticTool_PUSL3190](https://yehann-dev.github.io/DermaAI_DiagnosticTool_PUSL3190/). The model runs on your own device, on seven preset images. Nothing is uploaded.
+
 **Docker** runs the public demo, with preset sample images and uploads turned off:
 
 ```bash
@@ -46,7 +48,7 @@ To run the original university model instead, set `DERMAAI_MODEL=original` first
 
 Then open http://127.0.0.1:5000. Uploaded images stay on your computer. The app deletes any older than an hour the next time an image is analysed.
 
-**Demo samples** are not in the repository yet. To add them, download HAM10000 and run `python scripts/add_demo_samples.py path/to/dataset_extracted`. It takes the first test image of each class, whether or not the model gets it right.
+**Demo samples** are seven HAM10000 images: the first test image of each class, whether or not the model gets it right. The Docker build downloads them from the ISIC Archive. For the Python version, run `python scripts/fetch_demo_samples.py flask_app/static/samples` and set `DERMAAI_DEMO_MODE=1`.
 
 ## How it works
 
@@ -65,6 +67,7 @@ SHAP was tested in the notebooks on the v1.0 model as supporting evidence. It wa
 | `notebooks/` | The university project: data preparation, training, explainability and calibration, 01 to 05 |
 | `outputs/` | Saved metrics, plots and data splits |
 | `models/` | Trained models. The app uses `dermaai_m07.keras`. The MobileNetV2 files are from the university project |
+| `web_demo/` | The browser demo. `scripts/export_web_model.py` converts the model, and a test checks that both versions agree |
 | `tests/` | App tests: `pip install pytest`, then `python -m pytest` |
 
 `requirements.txt` is the original full Windows environment. `requirements-app.txt` is what the app needs.
