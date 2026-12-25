@@ -8,7 +8,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
 
-from config import UPLOAD_FOLDER, OUTPUT_FOLDER, ALLOWED_EXTENSIONS, MAX_CONTENT_LENGTH
+from config import MODEL_INFO, UPLOAD_FOLDER, OUTPUT_FOLDER, ALLOWED_EXTENSIONS, MAX_CONTENT_LENGTH
 from services.prediction_service import model, predict_image, get_last_conv_layer_name
 from services.gradcam_service import generate_gradcam_panel
 
@@ -29,6 +29,11 @@ LAST_CONV_LAYER_NAME = get_last_conv_layer_name()
 DEMO_MODE = os.environ.get("DERMAAI_DEMO_MODE") == "1"
 SAMPLES_FOLDER = Path(app.root_path) / "static" / "samples"
 KEEP_FILES_SECONDS = 3600
+
+
+@app.context_processor
+def add_model_info():
+    return {"model_info": MODEL_INFO}
 
 
 def list_samples():

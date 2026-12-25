@@ -17,3 +17,16 @@ jobs:
           cache-dependency-path: requirements-app.txt
       - run: pip install -r requirements-app.txt pytest
       - run: python -m pytest -q
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t dermaai .
+      - name: Start the demo and check that it answers
+        run: |
+          docker run -d --name demo -p 8000:8000 dermaai
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8000/ > page.html && break
+            sleep 3
+          done
+          grep -q "EfficientNetV2-B2" page.html || (docker logs demo; exit 1)
