@@ -73,7 +73,7 @@ footer{max-width:1120px;margin:auto;padding:20px;color:var(--soft);font-size:14p
   <h2>Choose an image</h2>
   <p class="hint">The first test image of each lesion type, in number order. They were not picked for good results.</p>
   <div class="samples" id="samples"></div>
-  <div class="status" id="status" role="status">The model (about 30 MB) loads when you choose an image.</div>
+  <div class="status" id="status" role="status">The model (about 20 MB) loads when you choose an image. On a slow connection this can take a minute or two.</div>
   <progress id="progress" max="100" value="0" hidden aria-label="Loading the model"></progress>
 
   <section class="result" id="result" hidden>
@@ -127,20 +127,21 @@ let ort, session;
 async function loadModel() {
   if (session) return;
   $("progress").hidden = false;
-  $("status").textContent = "Loading the model. This happens once.";
+  $("status").textContent = "Loading the model. This happens once and can take a minute or two on a slow connection.";
   ort = await import("./ort/ort.wasm.min.mjs");
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmPaths = new URL("./ort/", location.href).href;
   const reply = await fetch("dermaai_m07.onnx");
   if (!reply.ok) throw new Error("model " + reply.status);
-  const total = Number(reply.headers.get("content-length")) || 17.5e6, parts = [];
+  const total = 17511807, parts = [];     // File size. The header gives the compressed size, which is smaller
   let done = 0;
   for (const reader = reply.body.getReader(); ;) {
     const { done: end, value } = await reader.read();
     if (end) break;
     parts.push(value); done += value.length;
-    $("progress").value = Math.min(100, 100 * done / total);
+    $("progress").value = Math.min(80, 80 * done / total);     // The last fifth is starting the runtime
   }
+  $("status").textContent = "Almost there. Starting the model.";
   const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
   session = await ort.InferenceSession.create(bytes);
   $("progress").hidden = true;
