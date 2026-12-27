@@ -4,6 +4,9 @@ COPY requirements-app.txt .
 RUN pip install --no-cache-dir -r requirements-app.txt
 COPY flask_app ./flask_app
 COPY models/dermaai_m07.keras ./models/
+# Seven sample images for the public demo, from the ISIC Archive (CC BY-NC)
+COPY scripts/fetch_demo_samples.py ./scripts/
+RUN python scripts/fetch_demo_samples.py flask_app/static/samples
 RUN useradd --create-home dermaai && chown -R dermaai /app/flask_app/static
 USER dermaai
 # The public image runs in demo mode: preset samples only, no uploads.
