@@ -54,6 +54,25 @@ These folds were also used in earlier experiments, so this is internal evidence,
 | Macro F1 | 0.472 | 0.726 (0.662 to 0.777) |
 | Melanoma recall, top prediction | 0.435 | 0.533 (0.434 to 0.630) |
 
+## Tested in other clinics
+
+On 25 December 2026 the released model was scored once on two outside datasets. The plan, the cut-off and the limits for "held up" were fixed first, and nothing was changed afterwards. The question was simpler than naming all seven classes: does the model separate cancer or pre-cancer (`mel`, `bcc`, `akiec`) from benign lesions?
+
+| | Internal cross-validation | [HIBA](https://doi.org/10.34970/587329), Argentina | [MILK10k](https://doi.org/10.34970/648456), five centres |
+|---|---:|---:|---:|
+| Images | 8,466 | 1,159 | 3,801 |
+| AUC (95% interval) | 0.915 (0.905 to 0.923) | 0.902 (0.869 to 0.928) | 0.803 (0.786 to 0.820) |
+| Cancers and pre-cancers caught | 81% | 72% | 82% |
+| False alarms on benign lesions | 16% | 9% | 36% |
+| **Reading** | | **Held up** | **Did not hold up** |
+
+"Held up" means that AUC fell by 0.05 or less. "Did not hold up" means that it fell by more than 0.10.
+
+- **HIBA** is a hospital with no lesions in HAM10000. The model ranked lesions almost as well there, but missed more cancers at the same cut-off, so one cut-off does not suit every clinic.
+- **MILK10k** mostly holds lesions that were suspicious enough to be removed, which may explain the many false alarms. That was not tested.
+- **859 MILK10k lesions were removed first** because they are also in HAM10000. MILK10k's own files do not show this overlap. It appears when both sets are matched by their ISIC Archive lesion identifiers.
+- The cut-off in this test is not used in the app. The app shows class scores and the melanoma check described below, and that check was not tested on outside data.
+
 ## Known problems
 
 - **It still misses melanoma.** The top prediction missed 86 of 184. The gain over v1.0 on this test set is not established: the 95% interval for the change runs from -0.017 to +0.211.
@@ -66,7 +85,11 @@ The app also warns whenever the melanoma score reaches 0.2009, even if another c
 
 ## Fairness and local relevance
 
-HAM10000 was collected in Austria and Australia and has no skin tone labels. Performance on darker skin has **not been measured**. Nothing here supports a claim about patients in Sri Lanka or South Asia. A test on images from other clinics is planned.
+HAM10000 was collected in Austria and Australia and has no skin tone labels. In MILK10k, which has its own six-level skin tone label, there is **an early sign that the model misses more cancers on darker skin**: it caught 33 of 48 cancers and pre-cancers in the two darkest levels (69%), against 82% in the three lightest. The difference is 13 points, with a 95% interval from 1 to 27.
+
+This is a warning sign, not proof. The group is small, several comparisons were made, and the mix of diagnoses differs between the groups. It needs a proper study.
+
+None of the data comes from Sri Lanka or elsewhere in South Asia, so nothing here supports a claim about patients there.
 
 ## Explanations and safeguards
 
