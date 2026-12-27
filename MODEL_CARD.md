@@ -70,7 +70,7 @@ On 25 December 2026 the released model was scored once on two outside datasets. 
 
 - **HIBA** is a hospital with no lesions in HAM10000. The model ranked lesions almost as well there, but missed more cancers at the same cut-off, so one cut-off does not suit every clinic.
 - **MILK10k** mostly holds lesions that were suspicious enough to be removed, which may explain the many false alarms. That was not tested.
-- **859 MILK10k lesions were removed first** because they are also in HAM10000. MILK10k's own files do not show this overlap. It appears when both sets are matched by their ISIC Archive lesion identifiers.
+- **859 MILK10k lesions were removed first** because they are also in HAM10000. The files used here do not mark them, so both sets were matched by their ISIC Archive lesion identifiers. Other researchers [reported this overlap earlier](https://arxiv.org/html/2607.26765v1).
 - The cut-off in this test is not used in the app. The app shows class scores and the melanoma check described below, and that check was not tested on outside data.
 
 ## Known problems
