@@ -21,6 +21,15 @@ Version 2.0 (December 2026) uses a new model, EfficientNetV2-B2, trained across 
 
 **Read these with care.** The test set had been used before, so it is supporting evidence. The main evidence is cross-validation on 8,466 images with three random seeds, where the new recipe reached a mean macro F1 of 0.675 against 0.480 for a MobileNetV2 baseline.
 
+**In other clinics, the results were mixed.** The model was scored once on two outside datasets, on the simpler question of cancer or pre-cancer against benign, with the rules fixed in advance:
+
+| | Internal | HIBA, Argentina | MILK10k, five centres |
+|---|---:|---:|---:|
+| AUC | 0.915 | 0.902 | 0.803 |
+| Reading | | Held up | **Did not hold up** |
+
+There is also an early sign that it misses more cancers on darker skin. The groups are too small to be sure.
+
 The top prediction still **missed 86 of 184 melanomas**, and v2.0 finds fewer actinic keratoses than v1.0. A separate melanoma check caught 142 of the 184, but more than half of the images it flags are not melanoma. That is why DermaAI stays a research prototype. The [model card](MODEL_CARD.md) has the full breakdown.
 
 ## Try it
